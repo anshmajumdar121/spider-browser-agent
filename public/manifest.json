@@ -1,0 +1,68 @@
+{
+  "manifest_version": 3,
+  "name": "Spider",
+  "short_name": "Spider",
+  "version": "1.0.0",
+  "version_name": "Beta v1",
+  "description": "AI browser automation and extraction. Liquid Glass UI. Spider sees, plans, and acts.",
+  "author": "Spider Team",
+  "minimum_chrome_version": "116",
+
+  "icons": {
+    "16":  "icons/icon16.png",
+    "48":  "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "action": {
+    "default_title": "Open Spider",
+    "default_icon": {
+      "16":  "icons/icon16.png",
+      "48":  "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "background": {
+    "service_worker": "src/background/index.ts",
+    "type": "module"
+  },
+
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "downloads",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "tabGroups",
+    "identity",
+    "debugger",
+    "alarms",
+    "notifications"
+  ],
+
+  "host_permissions": [
+    "<all_urls>"
+  ],
+
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/index.ts"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

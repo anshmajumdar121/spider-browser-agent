@@ -1,0 +1,1386 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Spider — base styles
+   The whole side panel is a "stage" that sits on a warm gradient. Glass
+   cards float on top with backdrop-filter for the real frosted look.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Stage gradient — three soft warm hues, light-mode first.
+     Used as a fixed background so glass cards always have something to blur. */
+  --stage-1: #fef9ec;   /* amber-50 */
+  --stage-2: #f6efe1;   /* slightly warmer cream */
+  --stage-3: #fdefc9;   /* amber-100 */
+
+  /* Glass tints */
+  --glass-fill:    rgba(255, 252, 245, 0.62);
+  --glass-border:  rgba(20, 16, 10, 0.06);
+  --glass-stroke:  rgba(255, 255, 255, 0.55);
+
+  /* Spider editorial — shared surfaces */
+  --spider-border:   rgba(160, 110, 20, 0.18);
+  --spider-surface:  #f6efe1;
+  --spider-surface-2: #fdefc9;
+  --spider-input:    #fef9ec;
+}
+
+:root.dark {
+  --stage-1: #1a1410;
+  --stage-2: #221a13;
+  --stage-3: #2a1d0e;
+
+  --glass-fill:    rgba(40, 32, 24, 0.58);
+  --glass-border:  rgba(255, 255, 255, 0.06);
+  --glass-stroke:  rgba(255, 255, 255, 0.08);
+
+  /* Spider editorial — dark warm surfaces */
+  --spider-border:    rgba(214, 154, 33, 0.22);
+  --spider-surface:   #1b1611;
+  --spider-surface-2: #221b14;
+  --spider-input:     #0f0b08;
+}
+
+html, body, #root {
+  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: theme('colors.ink.800');
+  background:
+    radial-gradient(120% 80% at 20% 0%,   var(--stage-3) 0%, transparent 55%),
+    radial-gradient(110% 75% at 100% 20%, var(--stage-2) 0%, transparent 60%),
+    var(--stage-1);
+  /* Subtle grain texture — a single inline SVG, no network request.
+     This is what stops the design from feeling flat AI-template. */
+  background-attachment: fixed;
+}
+
+.dark body {
+  color: theme('colors.ink.100');
+}
+
+/* Aurora layer — sits behind everything, drifts very slowly. */
+.aurora-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(50% 40% at 25% 30%, rgba(241, 168, 38, 0.22) 0%, transparent 70%),
+    radial-gradient(45% 35% at 80% 70%, rgba(217, 135, 15, 0.16) 0%, transparent 70%),
+    radial-gradient(40% 30% at 60% 10%, rgba(246, 195, 79, 0.18) 0%, transparent 70%);
+  filter: blur(2px);
+  animation: aurora 28s ease-in-out infinite;
+}
+.dark .aurora-layer {
+  opacity: 0.35;
+}
+
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(3%, -2%); }
+}
+
+/* Glass card base — applied via @apply in components, but defined here so
+   the recipe is in ONE place and the rest of the app stays declarative. */
+@layer components {
+  .glass {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-stroke),
+      0 0 0 1px rgba(0, 0, 0, 0.02),
+      0 12px 28px -16px rgba(20, 16, 10, 0.22);
+    border-radius: 18px;
+  }
+  .dark .glass {
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-stroke),
+      0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 12px 28px -8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* A slightly stronger glass for primary elevation. */
+  .glass-strong {
+    background: color-mix(in srgb, var(--glass-fill) 92%, white 8%);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-stroke),
+      0 0 0 1px rgba(0, 0, 0, 0.03),
+      0 20px 40px -16px rgba(20, 16, 10, 0.28);
+    border-radius: 22px;
+  }
+
+  /* Used for the brand mark, status dots, and any solid accent. */
+  .ink-pill {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full
+           text-xs font-medium tracking-wide;
+  }
+}
+
+/* Selection — matches the amber accent. */
+::selection {
+  background: theme('colors.amber.200');
+  color: theme('colors.ink.900');
+}
+
+/* Scrollbars — slim, glassy, never the chunky default. */
+::-webkit-scrollbar       { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 16, 10, 0.18);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(20, 16, 10, 0.32); }
+.dark ::-webkit-scrollbar-thumb       { background: rgba(241, 168, 38, 0.12); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(241, 168, 38, 0.22); }
+
+/* Focus ring — amber accent everywhere */
+*:focus-visible {
+  outline: 2px solid rgba(241, 168, 38, 0.5);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Tooltip-style keyboard shortcut hints */
+kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-family: theme('fontFamily.mono');
+  font-size: 10px;
+  border: 1px solid rgba(20, 16, 10, 0.12);
+  border-radius: 4px;
+  background: rgba(255, 252, 245, 0.6);
+  box-shadow: 0 1px 0 rgba(20, 16, 10, 0.08);
+}
+.dark kbd {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(40, 32, 24, 0.6);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ProcessCard — premium animated phase breakdown
+   Hierarchy rule: active phase = main character / done = recedes / pending = whispers
+   Single animation rule: ONLY .anim-phase__pulse-dot pulses. Everything else is static.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Container ─────────────────────────────────────────────────────────────── */
+.process-card {
+  background: var(--glass-fill);
+  border: 1px solid var(--spider-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dark .process-card {
+  background: var(--glass-fill);
+  border-color: var(--spider-border);
+}
+
+/* ── Phase row ──────────────────────────────────────────────────────────────── */
+.anim-phase {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  padding: 10px 14px;
+  animation: phase-slide-in 240ms ease both;
+  position: relative;
+  transition: background 300ms ease, border-left-color 300ms ease, opacity 300ms ease;
+  border-left: 3px solid transparent;
+}
+.dark .anim-phase {
+  border-bottom-color: rgba(255, 255, 255, 0.04);
+}
+.anim-phase:last-child { border-bottom: none; }
+
+@keyframes phase-slide-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* Active phase — amber left bar + warm amber wash. Full opacity. */
+.anim-phase--active {
+  border-left-color: rgba(212, 160, 23, 0.80);
+  background: rgba(212, 160, 23, 0.07);
+}
+
+/* Done phase — teal left bar, reduced visual weight */
+.anim-phase--done {
+  border-left-color: rgba(20, 184, 166, 0.40);
+  opacity: 0.70;
+}
+
+/* Error phase — red signal */
+.anim-phase--error {
+  border-left-color: rgba(239, 68, 68, 0.50);
+  background: rgba(239, 68, 68, 0.04);
+}
+
+/* Pending — nearly invisible until its turn */
+.anim-phase--pending {
+  opacity: 0.30;
+}
+
+/* ── Phase header ───────────────────────────────────────────────────────────── */
+.anim-phase__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Number badge — intentional, not shy */
+.anim-phase__num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 10px;
+  font-weight: 700;
+  color: #8a7a60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 300ms ease, color 300ms ease;
+  font-variant-numeric: tabular-nums;
+}
+.dark .anim-phase__num {
+  background: rgba(255, 255, 255, 0.07);
+  color: #6b6040;
+}
+/* Active: amber badge — the badge carries the weight */
+.anim-phase--active .anim-phase__num {
+  background: rgba(212, 160, 23, 0.20);
+  color: #c9870e;
+  border: 1px solid rgba(212, 160, 23, 0.30);
+}
+.anim-phase--done .anim-phase__num {
+  background: rgba(20, 184, 166, 0.12);
+  color: #0f9488;
+}
+.anim-phase--error .anim-phase__num {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+/* Phase label — uppercase weight */
+.anim-phase__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(138, 122, 96, 0.55);
+  transition: color 300ms ease;
+}
+.dark .anim-phase__label { color: rgba(94, 80, 64, 0.55); }
+/* Active: full amber, maximum contrast */
+.anim-phase--active .anim-phase__label {
+  color: #c9870e;
+  letter-spacing: 0.07em;
+}
+.anim-phase--done   .anim-phase__label { color: rgba(15, 148, 136, 0.70); }
+.anim-phase--error  .anim-phase__label { color: rgba(220, 38, 38, 0.80); }
+
+.anim-phase__step-count {
+  font-size: 9px;
+  color: rgba(160, 144, 112, 0.60);
+  margin-left: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.dark .anim-phase__step-count { color: rgba(94, 80, 64, 0.55); }
+
+.anim-phase__status-icon {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.icon-phase-done    { color: #0f9488; }
+.icon-phase-error   { color: #dc2626; }
+.icon-phase-pending { color: rgba(0, 0, 0, 0.18); }
+.dark .icon-phase-pending { color: rgba(255, 255, 255, 0.14); }
+
+/* ── THE one animation: amber pulse dot on active phase only ─────────────────
+   Nothing else in this card animates. One signal = clear meaning.           */
+.anim-phase__pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4a017;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: amber-pulse 2s ease-in-out infinite;
+}
+
+@keyframes amber-pulse {
+  0%, 100% { box-shadow: 0 0 0 0   rgba(212, 160, 23, 0.55); }
+  50%       { box-shadow: 0 0 0 5px rgba(212, 160, 23, 0);   }
+}
+
+/* ── Steps list ─────────────────────────────────────────────────────────────── */
+.anim-phase__steps {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.12) transparent;
+}
+.anim-phase__steps::-webkit-scrollbar { width: 3px; }
+.anim-phase__steps::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.10);
+  border-radius: 2px;
+}
+.dark .anim-phase__steps::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Placeholder while active but no steps yet */
+.anim-phase__waiting {
+  margin-top: 7px;
+  padding-left: 2px;
+  font-size: 11px;
+  color: rgba(201, 135, 14, 0.70);
+  letter-spacing: 0.01em;
+}
+
+/* ── Animated step ──────────────────────────────────────────────────────────── */
+.anim-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 1px 2px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.anim-step--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Icon container — flex so Lucide SVGs align correctly */
+.anim-step__icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.anim-step--done  .anim-step__icon { color: #0f9488; }
+.anim-step--error .anim-step__icon { color: #dc2626; }
+.anim-step--pending .anim-step__icon,
+.anim-step--active  .anim-step__icon { color: rgba(160, 135, 80, 0.55); }
+
+/* Active-last step: static amber mark (no animation — pulse-dot is enough) */
+.anim-step__active-mark {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.anim-step__text {
+  flex: 1;
+  color: rgba(120, 104, 80, 0.80);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dark .anim-step__text { color: rgba(154, 128, 96, 0.80); }
+.anim-step--done  .anim-step__text { color: rgba(90, 80, 64, 0.55); }
+.anim-step--error .anim-step__text { color: #dc2626; }
+
+.anim-step__recovery {
+  display: block;
+  width: 100%;
+  padding-left: 21px;
+  font-size: 9px;
+  color: rgba(201, 135, 14, 0.70);
+  font-style: italic;
+  margin-top: 1px;
+}
+
+/* ── Reduced-motion overrides ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .anim-phase            { animation: none; transition: none; }
+  .anim-step             { transition: none; }
+  .anim-phase__pulse-dot { animation: none; }
+  .anim-step--visible    { opacity: 1; transform: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Incoming task banner — briefly shown when Chat routes a task to Automate
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.incoming-task-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 16px;
+  padding: 8px 12px;
+  background: rgba(217, 149, 22, 0.09);
+  border: 1px solid rgba(217, 149, 22, 0.28);
+  border-radius: 12px;
+  animation: incoming-slide 220ms ease both;
+  overflow: hidden;
+}
+.dark .incoming-task-banner {
+  background: rgba(217, 149, 22, 0.07);
+  border-color: rgba(217, 149, 22, 0.22);
+}
+
+@keyframes incoming-slide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.incoming-task-banner__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c9870e;
+  flex-shrink: 0;
+  animation: blink 0.85s step-end infinite;
+}
+.incoming-task-banner__label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #c9870e;
+  flex-shrink: 0;
+}
+.incoming-task-banner__text {
+  flex: 1;
+  font-size: 11px;
+  color: #786850;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dark .incoming-task-banner__text { color: #9a8060; }
+.incoming-task-banner__hint {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(201, 135, 14, 0.65);
+  flex-shrink: 0;
+  font-style: italic;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LiveBrowserView — mini viewport showing the page being automated
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.live-browser-view {
+  margin: 0 16px 8px;
+  border: 1px solid rgba(217, 149, 22, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.12);
+}
+.dark .live-browser-view {
+  border-color: rgba(217, 149, 22, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ── Header bar ─────────────────────────────────────────────────────────────── */
+.live-browser-view__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(217, 149, 22, 0.05);
+  border-bottom: 1px solid rgba(217, 149, 22, 0.12);
+}
+
+.live-browser-view__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(100, 100, 100, 0.4);
+  flex-shrink: 0;
+  transition: background 300ms ease;
+}
+.live-browser-view__dot--live {
+  background: #22c55e;
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0   rgba(34, 197, 94, 0.5); }
+  50%       { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0);   }
+}
+
+.live-browser-view__label {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(201, 135, 14, 0.75);
+}
+.live-browser-view__spacer { flex: 1; }
+.live-browser-view__toggle {
+  font-size: 9px;
+  color: rgba(160, 120, 60, 0.6);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  line-height: 1;
+}
+.live-browser-view__toggle:hover { color: #c9870e; }
+
+/* ── Viewport body ──────────────────────────────────────────────────────────── */
+.live-browser-view__body {
+  position: relative;
+}
+
+.live-browser-view__frame {
+  position: relative;
+  line-height: 0;
+}
+
+.live-browser-view__img {
+  width: 100%;
+  display: block;
+  max-height: 180px;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* Ripple overlay to convey that the page is being actively controlled */
+.live-browser-view__cursor-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 30px at 75% 40%,
+    rgba(217, 149, 22, 0.20) 0%,
+    transparent 70%
+  );
+  animation: cursor-ripple 2.4s ease-in-out infinite;
+}
+
+@keyframes cursor-ripple {
+  0%, 100% { opacity: 0.6; transform: scale(1);    }
+  50%       { opacity: 0.2; transform: scale(1.08); }
+}
+
+.live-browser-view__error,
+.live-browser-view__loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 14px;
+  font-size: 11px;
+  color: rgba(160, 120, 60, 0.7);
+}
+
+/* Shared spin keyframe — used by live-browser-view spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.live-browser-view__spinner {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
+
+/* ── Reduced-motion overrides ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .incoming-task-banner        { animation: none; }
+  .incoming-task-banner__dot   { animation: none; opacity: 1; }
+  .live-browser-view__dot--live { animation: none; }
+  .live-browser-view__cursor-pulse { animation: none; opacity: 0.4; }
+  .live-browser-view__spinner  { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Pinned Task Header — appears instantly when a task starts
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pinned-task-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(212, 160, 23, 0.07);
+  border: 1px solid rgba(212, 160, 23, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 4px 16px 0;
+}
+.dark .pinned-task-header {
+  background: rgba(212, 160, 23, 0.05);
+  border-color: rgba(212, 160, 23, 0.20);
+}
+
+.pinned-task-header__left {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+.pinned-task-header__number {
+  font-size: 10px;
+  font-weight: 800;
+  color: #d4a017;
+  background: rgba(212, 160, 23, 0.15);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.pinned-task-header__content { flex: 1; min-width: 0; }
+.pinned-task-header__label {
+  display: block;
+  font-size: 8px;
+  color: #d4a017;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.pinned-task-header__text {
+  font-size: 12px;
+  color: #786850;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.dark .pinned-task-header__text { color: #9a8060; }
+
+.pinned-task-header__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 1px;
+}
+.pinned-task-header__copy {
+  font-size: 15px;
+  color: rgba(120, 104, 80, 0.55);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+}
+.pinned-task-header__copy:hover { color: #d4a017; }
+.pinned-task-header__running-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4a017;
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+.pinned-task-header__done {
+  color: #4f98a3;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Plan Summary Card — shows the LLM's planned action steps
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.plan-summary-card {
+  background: var(--glass-fill);
+  border: 1px solid var(--spider-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 4px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.dark .plan-summary-card {
+  background: var(--glass-fill);
+  border-color: var(--spider-border);
+}
+.plan-summary-card--active {
+  border-color: rgba(212, 160, 23, 0.38);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.plan-summary-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+.plan-summary-card__header:hover { background: rgba(212, 160, 23, 0.04); }
+
+/* Network icon from Lucide */
+.plan-summary-card__net-icon {
+  color: rgba(160, 128, 64, 0.65);
+  flex-shrink: 0;
+}
+.plan-summary-card--active .plan-summary-card__net-icon { color: #c9870e; }
+
+.plan-summary-card__title {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(154, 128, 96, 0.75);
+  flex: 1;
+}
+.dark .plan-summary-card__title { color: rgba(120, 96, 64, 0.75); }
+.plan-summary-card--active .plan-summary-card__title { color: #c9870e; }
+
+/* Running dot — only animation in the plan card */
+.plan-summary-card__running-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d4a017;
+  flex-shrink: 0;
+  animation: amber-pulse 2s ease-in-out infinite;
+}
+
+/* Chevron — JS drives the rotate transform inline */
+.plan-summary-card__chevron {
+  color: rgba(212, 160, 23, 0.45);
+  flex-shrink: 0;
+}
+
+/* ── Steps list ──────────────────────────────────────────────────────────── */
+.plan-summary-card__steps {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 6px;
+}
+
+.plan-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(120, 104, 80, 0.45);
+  /* 10px left + 2px border = 12px total — matches right side */
+  padding: 3px 12px 3px 10px;
+  border-left: 2px solid transparent;
+  transition: border-left-color 200ms ease;
+}
+
+/* Status icon column — flex container for Lucide SVGs */
+.plan-step__status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Done: teal check */
+.plan-step--done               { color: rgba(120, 104, 80, 0.32); }
+.plan-step--done .plan-step__status-icon { color: #4f98a3; }
+
+/* Active: amber, clear weight */
+.plan-step--active             { color: #c9870e; }
+.plan-step--active .plan-step__status-icon { color: #c9870e; }
+
+/* Pending: very muted */
+.plan-step--pending            { color: rgba(120, 104, 80, 0.32); }
+.plan-step--pending .plan-step__status-icon { color: rgba(120, 104, 80, 0.25); }
+
+.plan-step__label {
+  flex: 1;
+  /* min-width: 0 prevents the flex item from growing past the container —
+     required for text-overflow: ellipsis to work inside a flex parent. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Current-step dot: animated amber pulse on the LEFT of the active step */
+.plan-step__current-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c9870e;
+  display: inline-block;
+  animation: amber-pulse 1.6s ease-in-out infinite;
+}
+
+/* Active-dot on active plan step — small amber pulse */
+.plan-step__active-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  flex-shrink: 0;
+  animation: amber-pulse 2s ease-in-out infinite;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Step Row — Lucide icon + status dot + label + timing
+   Used wherever we render individual action steps (feed, transparency log).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: rgba(138, 128, 112, 0.80);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+.dark .step-row { border-bottom-color: rgba(255, 255, 255, 0.03); }
+.step-row:last-child { border-bottom: none; }
+
+/* ── Unified badge — the single icon element that carries both type + status ── */
+/* Styles are driven by inline style from StepBadge; this class is for           */
+/* any additional CSS-only overrides needed at theme level.                       */
+
+/* ── Label ── */
+.step-row__label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* color set inline per-status in StepRow.tsx */
+  letter-spacing: -0.01em;
+}
+
+/* ── Timing badge ── */
+.step-row__timing {
+  font-size: 9px;
+  /* color set inline per-duration in StepRow.tsx */
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  font-feature-settings: "tnum";
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Spider Mode Tag — SILK (complex) / FANG (simple) auto-detected indicator
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.spider-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.spider-mode-tag__icon {
+  flex-shrink: 0;
+}
+
+.spider-mode-tag__label {
+  font-variant-numeric: tabular-nums;
+}
+
+/* SILK — amber/gold, complex multi-phase */
+.spider-mode-tag--silk {
+  background: rgba(212, 160, 23, 0.18);
+  color: #c9870e;
+  border: 1px solid rgba(212, 160, 23, 0.30);
+}
+.dark .spider-mode-tag--silk {
+  background: rgba(212, 160, 23, 0.14);
+  border-color: rgba(212, 160, 23, 0.25);
+}
+
+/* FANG — teal, quick direct */
+.spider-mode-tag--fang {
+  background: rgba(20, 184, 166, 0.15);
+  color: #0f9488;
+  border: 1px solid rgba(20, 184, 166, 0.25);
+}
+.dark .spider-mode-tag--fang {
+  background: rgba(20, 184, 166, 0.12);
+  border-color: rgba(20, 184, 166, 0.20);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Step Feed — flat technical breakdown with phase dividers
+   Replaces the old ProcessCard phase-breakdown.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.step-feed {
+  display: flex;
+  flex-direction: column;
+  max-height: 280px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.12) transparent;
+}
+.step-feed::-webkit-scrollbar { width: 3px; }
+.step-feed::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.10);
+  border-radius: 2px;
+}
+.dark .step-feed::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Phase divider: ── SENSE ── / ── WEAVE ── / ── STRIKE ── ──────────────── */
+.step-feed__divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 4px;
+}
+
+.step-feed__divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(120, 104, 80, 0.15);
+}
+.dark .step-feed__divider-line {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.step-feed__divider-name {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: rgba(120, 104, 80, 0.40);
+  flex-shrink: 0;
+}
+.dark .step-feed__divider-name { color: rgba(160, 140, 100, 0.35); }
+
+/* Active divider — amber */
+.step-feed__divider--active .step-feed__divider-name  { color: rgba(201, 135, 14, 0.70); }
+.step-feed__divider--active .step-feed__divider-line  { background: rgba(212, 160, 23, 0.20); }
+
+/* Done divider — teal */
+.step-feed__divider--done .step-feed__divider-name    { color: rgba(15, 148, 136, 0.50); }
+.step-feed__divider--done .step-feed__divider-line    { background: rgba(20, 184, 166, 0.15); }
+.step-feed__divider-check                             { color: rgba(15, 148, 136, 0.50); flex-shrink: 0; }
+
+/* Error divider — red */
+.step-feed__divider--error .step-feed__divider-name   { color: rgba(220, 38, 38, 0.55); }
+.step-feed__divider--error .step-feed__divider-line   { background: rgba(239, 68, 68, 0.15); }
+.step-feed__divider-error                             { color: rgba(220, 38, 38, 0.55); flex-shrink: 0; }
+
+/* Active phase pulse — single animation in the feed */
+.step-feed__divider-pulse {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  flex-shrink: 0;
+  animation: amber-pulse 2s ease-in-out infinite;
+}
+
+/* Waiting state */
+.step-feed__waiting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: rgba(201, 135, 14, 0.65);
+  letter-spacing: 0.01em;
+}
+.step-feed__waiting-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  flex-shrink: 0;
+  animation: amber-pulse 2s ease-in-out infinite;
+}
+
+/* ── Feed Row — individual step ────────────────────────────────────────────── */
+
+.feed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  font-size: 12px;
+  /* Slide-in from bottom on mount — 120ms ease-out per spec */
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.feed-row--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Unified badge container (replaces __icon + __dot) ── */
+/* Actual badge styles are inline from StepBadge component */
+
+/* Active-last step: amber pulse dot in a 16x16 frame */
+.feed-row__active-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.feed-row__active-mark {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  animation: feed-active-pulse 1.2s ease-in-out infinite;
+}
+@keyframes feed-active-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.75); }
+}
+
+/* Label — color is set inline per-status */
+.feed-row__label {
+  flex: 1;
+  /* min-width: 0 is required — without it the flex item never shrinks below
+     its content size, so overflow: hidden + text-overflow: ellipsis never fires.
+     This was the "bad text padding" bug where long labels (especially raw JSON
+     from the evaluate fallback) would overflow the row instead of truncating. */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.01em;
+}
+
+/* Timing — color is set inline per-duration */
+.feed-row__timing {
+  font-size: 10px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  text-align: right;
+  min-width: 36px;
+}
+
+/* Recovery note */
+.feed-row__recovery {
+  display: block;
+  width: 100%;
+  padding-left: 24px;
+  font-size: 9px;
+  color: rgba(201, 135, 14, 0.65);
+  font-style: italic;
+}
+
+/* ── Reduced-motion: disable all animations ─────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .plan-summary-card__running-dot  { animation: none; opacity: 1; }
+  .plan-step__active-dot           { animation: none; opacity: 1; }
+  .plan-step__current-dot          { animation: none; opacity: 1; }
+  .pinned-task-header__running-dot { animation: none; opacity: 1; }
+  .anim-phase__pulse-dot           { animation: none; opacity: 1; }
+  .step-feed__divider-pulse        { animation: none; opacity: 1; }
+  .step-feed__waiting-dot          { animation: none; opacity: 1; }
+  .feed-row                        { transition: none; }
+  .feed-row--visible               { opacity: 1; transform: none; }
+  .live-browser-view__dot--live    { animation: none; }
+  .live-browser-view__cursor-pulse { animation: none; opacity: 0.35; }
+  .live-browser-view__spinner      { animation: none; }
+  .incoming-task-banner            { animation: none; }
+  .incoming-task-banner__dot       { animation: none; opacity: 1; }
+  .plan-step--done .plan-step__status-icon { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Phase 2 UI Polish — premium enhancements
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Pinned task header — status badges ─────────────────────────────────────── */
+
+.pinned-task-header__badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  line-height: 1.6;
+}
+.pinned-task-header__badge--done {
+  color: #16a34a;
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(22, 163, 74, 0.28);
+}
+.dark .pinned-task-header__badge--done {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.10);
+  border-color: rgba(52, 211, 153, 0.25);
+}
+.pinned-task-header__badge--error {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.10);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+.dark .pinned-task-header__badge--error {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.10);
+  border-color: rgba(248, 113, 113, 0.22);
+}
+.pinned-task-header__badge--incomplete {
+  color: #d97706;
+  background: rgba(217, 119, 6, 0.10);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+}
+.dark .pinned-task-header__badge--incomplete {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.10);
+  border-color: rgba(251, 191, 36, 0.22);
+}
+
+/* ── Command palette empty state — tight, technical suggestion items ─────────── */
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  transition: background 140ms ease;
+}
+.cmd-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 140ms ease;
+}
+.cmd-item:hover {
+  background: rgba(212, 160, 23, 0.07);
+}
+.dark .cmd-item:hover {
+  background: rgba(212, 160, 23, 0.06);
+}
+.cmd-item:hover::before {
+  background: rgba(212, 160, 23, 0.65);
+}
+.cmd-item__icon {
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(160, 128, 80, 0.40);
+  flex-shrink: 0;
+  transition: color 140ms ease;
+}
+.cmd-item:hover .cmd-item__icon {
+  color: #c9870e;
+}
+.cmd-item__text {
+  font-size: 12px;
+  color: rgba(120, 104, 80, 0.70);
+  line-height: 1.45;
+  flex: 1;
+  text-align: left;
+}
+.dark .cmd-item__text {
+  color: rgba(180, 160, 120, 0.65);
+}
+.cmd-item:hover .cmd-item__text {
+  color: #786850;
+}
+.dark .cmd-item:hover .cmd-item__text {
+  color: #b89a60;
+}
+
+/* ── Feed row timing colors — amber for slow (>500ms), green for fast (<100ms) ── */
+
+.feed-row__timing--slow {
+  color: rgba(201, 135, 14, 0.72);
+}
+.dark .feed-row__timing--slow {
+  color: rgba(251, 191, 36, 0.55);
+}
+.feed-row__timing--fast {
+  color: rgba(15, 148, 136, 0.65);
+}
+.dark .feed-row__timing--fast {
+  color: rgba(52, 211, 153, 0.50);
+}
+
+/* ── Plan steps — left-border accent + checkmark pop animation ──────────────── */
+
+/* Done: teal/sea left-border */
+.plan-step--done {
+  border-left-color: rgba(79, 152, 163, 0.45);
+}
+/* Active: amber left-border */
+.plan-step--active {
+  border-left-color: rgba(212, 160, 23, 0.55);
+}
+
+/* Checkmark pop-in animation — triggers when parent class becomes --done */
+@keyframes check-pop {
+  0%   { transform: scale(0);   opacity: 0; }
+  60%  { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.plan-step--done .plan-step__status-icon {
+  animation: check-pop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dual-Brain Status Bar
+   Two zones: LEFT = EXEC (what Spider is doing now) / RIGHT = PLAN (thinking)
+   Only visible while a task is running. Disappears on finish/error.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.dual-brain-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 16px 0;
+  padding: 5px 10px;
+  background: rgba(212, 160, 23, 0.04);
+  border: 1px solid rgba(212, 160, 23, 0.12);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.dark .dual-brain-bar {
+  background: rgba(212, 160, 23, 0.035);
+  border-color: rgba(212, 160, 23, 0.10);
+}
+
+/* ── LEFT: EXEC brain ────────────────────────────────────────────────────── */
+
+.dual-brain-bar__exec {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Amber pulse dot — signals an active tool call */
+.dual-brain-bar__exec-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d4a017;
+  flex-shrink: 0;
+  animation: amber-pulse 1.4s ease-in-out infinite;
+  transition: background 300ms ease;
+}
+/* When thinking (no active tool), dot is muted */
+.dual-brain-bar__exec-dot--thinking {
+  background: rgba(160, 140, 100, 0.35);
+  animation: none;
+}
+
+.dual-brain-bar__exec-label {
+  font-size: 10px;
+  color: rgba(201, 135, 14, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color 200ms ease;
+}
+.dark .dual-brain-bar__exec-label { color: rgba(251, 191, 36, 0.70); }
+
+/* When model is thinking, label is muted */
+.dual-brain-bar__exec-label--thinking {
+  color: rgba(160, 140, 100, 0.50);
+  font-style: italic;
+  font-weight: 400;
+}
+.dark .dual-brain-bar__exec-label--thinking { color: rgba(180, 160, 120, 0.40); }
+
+/* ── RIGHT: PLAN brain ───────────────────────────────────────────────────── */
+
+.dual-brain-bar__plan {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Shimmer text — conveys the model is formulating the next action */
+/* padding: 1px 0 prevents background-clip text from being cropped by overflow:hidden */
+.dual-brain-bar__plan-shimmer {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 0;
+  line-height: 1.4;
+  background: linear-gradient(
+    90deg,
+    rgba(160, 130, 80, 0.25) 0%,
+    rgba(212, 160, 23, 0.60) 40%,
+    rgba(241, 195, 80, 0.75) 60%,
+    rgba(160, 130, 80, 0.25) 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: dual-brain-shimmer 2.2s linear infinite;
+}
+.dark .dual-brain-bar__plan-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(160, 130, 80, 0.20) 0%,
+    rgba(251, 191, 36, 0.50) 40%,
+    rgba(253, 224, 100, 0.65) 60%,
+    rgba(160, 130, 80, 0.20) 100%
+  );
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: dual-brain-shimmer 2.2s linear infinite;
+}
+
+@keyframes dual-brain-shimmer {
+  0%   { background-position: 200% center; }
+  100% { background-position: -50%  center; }
+}
+
+/* ── Reduced-motion override ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .dual-brain-bar__exec-dot      { animation: none; opacity: 1; }
+  .dual-brain-bar__plan-shimmer  { animation: none; -webkit-text-fill-color: rgba(160, 130, 80, 0.45); }
+}

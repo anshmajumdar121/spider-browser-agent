@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<body>
+<p>Right-click each canvas and "Save image as" to get the PNGs, or run the download script below.</p>
+<canvas id="c128" width="128" height="128"></canvas>
+<canvas id="c48" width="48" height="48"></canvas>
+<canvas id="c16" width="16" height="16"></canvas>
+
+<script>
+function drawSpiderIcon(ctx, size) {
+  const s = size;
+  const cx = s / 2;
+  const cy = s / 2;
+
+  // Background — rounded rect with amber gradient
+  const r = s * 0.22;
+  const grad = ctx.createLinearGradient(0, 0, s, s);
+  grad.addColorStop(0, '#fbbf24');   // amber-400
+  grad.addColorStop(1, '#d97706');   // amber-600
+
+  ctx.beginPath();
+  ctx.roundRect(0, 0, s, s, r);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Inner glow
+  const glow = ctx.createRadialGradient(s*0.3, s*0.3, 0, cx, cy, s*0.7);
+  glow.addColorStop(0, 'rgba(255,255,255,0.35)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow;
+  ctx.fill();
+
+  // Spider body
+  ctx.fillStyle = '#1a1207';
+
+  // Cephalothorax
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - s*0.06, s*0.12, s*0.10, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Abdomen
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + s*0.12, s*0.15, s*0.13, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Legs
+  ctx.strokeStyle = '#1a1207';
+  ctx.lineWidth = Math.max(1, s * 0.028);
+  ctx.lineCap = 'round';
+
+  const legs = [
+    // [startAngle, midRadius, endRadius, endAngle] relative to body center
+    // Top pair (spread up-out)
+    [-0.8, 0.22, 0.42, -1.2],
+    [Math.PI + 0.8, 0.22, 0.42, Math.PI + 1.2],
+    // Upper mid pair
+    [-0.3, 0.20, 0.42, -0.5],
+    [Math.PI + 0.3, 0.20, 0.42, Math.PI + 0.5],
+    // Lower mid pair
+    [0.2, 0.20, 0.42, 0.4],
+    [Math.PI - 0.2, 0.20, 0.42, Math.PI - 0.4],
+    // Bottom pair
+    [0.6, 0.22, 0.42, 1.0],
+    [Math.PI - 0.6, 0.22, 0.42, Math.PI - 1.0],
+  ];
+
+  legs.forEach(([startA, midR, endR, endA]) => {
+    const bodyY = cy + s * 0.02;
+    const sx = cx + Math.cos(startA) * s * 0.11;
+    const sy = bodyY + Math.sin(startA) * s * 0.09;
+    const mx = cx + Math.cos((startA + endA) / 2) * s * midR;
+    const my = bodyY + Math.sin((startA + endA) / 2) * s * midR;
+    const ex = cx + Math.cos(endA) * s * endR;
+    const ey = bodyY + Math.sin(endA) * s * endR;
+
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(mx, my, ex, ey);
+    ctx.stroke();
+  });
+
+  // Eyes
+  if (size >= 32) {
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    const eyeR = s * 0.025;
+    ctx.beginPath();
+    ctx.arc(cx - s*0.05, cy - s*0.09, eyeR, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + s*0.05, cy - s*0.09, eyeR, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+[128, 48, 16].forEach(size => {
+  const c = document.getElementById('c' + size);
+  const ctx = c.getContext('2d');
+  drawSpiderIcon(ctx, size);
+});
+
+// Auto-download
+[128, 48, 16].forEach(size => {
+  const c = document.getElementById('c' + size);
+  const a = document.createElement('a');
+  a.download = 'icon' + size + '.png';
+  a.href = c.toDataURL('image/png');
+  // a.click(); // uncomment to auto-download
+});
+</script>
+</body>
+</html>

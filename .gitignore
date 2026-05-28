@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.vite/
+.cache/
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Internal dev / Claude
+.claude/
+*.md.bak
+AUTOMATE-TAB-BUGS.md
+BRUTAL-AUTOMATION-AUDIT.md
+CLAUDE-CODE-PARITY-GAPS.md
